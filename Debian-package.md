@@ -223,6 +223,42 @@ N: 26 hints overridden (26 errors)
 Finished running lintian.
 ```
 
+Your directory structure should look as the following now:
+
+```
+ › tree -L 1
+fred-pkg
+.
+├── fred
+│   ├── AUTHORS
+│   ├── build.gradle
+│   ├── build-offline.sh
+│   ├── CONTRIBUTING.md
+│   ├── debian
+│   ├── dependencies.properties
+│   ├── devnotes
+│   ├── generator
+│   ├── gradle
+│   ├── gradlew
+│   ├── gradlew.bat
+│   ├── lib
+│   ├── LICENSE
+│   ├── NEWS.md
+│   ├── README.md
+│   ├── SECURITY.md
+│   ├── src
+│   ├── stats
+│   ├── test
+│   └── test-offline.sh
+├── freenet_0.7.5+1493-1_amd64.build
+├── freenet_0.7.5+1493-1_amd64.buildinfo
+├── freenet_0.7.5+1493-1_amd64.changes
+├── freenet_0.7.5+1493-1_amd64.deb
+├── freenet_0.7.5+1493-1.debian.tar.xz
+├── freenet_0.7.5+1493-1.dsc
+└── freenet_0.7.5+1493.orig.tar.gz
+```
+
 # Building using act (for GH actions)
 
 You can use `act` to execute the GH actions locally, used to test and build the package in a CI fashion. Follow the install instructions on https://github.com/nektos/act.
@@ -243,7 +279,7 @@ Once having a package built you can test its installation in a VM, another syste
 ```
 $ cd path-to-fred-pkg
 $ docker run -it -v "$PWD:/pkg" debian:bookworm bash
-$ apt update && apt install devscripts
+$ apt update && apt install devscripts -y
 $ debi /pkg/freenet_0.7.5*.deb
 ```
 
@@ -260,5 +296,21 @@ You can change `debian:bookworm` in the command above to run different distribut
 - Common errors
 - Package cloud
 - Updating package
-- File structure & important files
-- Installation directory setup
+
+# File structure & important files
+
+Here's a brief description of the most important files for packaging:
+
+- `debian` (directory): Every configuration required for packaging is inside this directory.
+- `debian/control`: The package metadata is defined in this file, including description, dependencies etc.
+- `debian/rules`: This is the packaging script that runs when creating the package. It's essentially a `Makefile` that builds the package via various helper scripts.
+- `debian/source/lintian-overrides`: The lintian tool check for common errors in the package. Some overrides (ignore rules) are set up in this file.
+- `debian/freenet`: This directory contains the structure that will be replicated once the package is installed in the target system.
+
+Additionally the following files are default configurations:
+
+- `debian/wrapper.conf`: Default configuration for the wrapper, responsible for running fred.
+- `debian/seednodes.fref`: This file is created during the package build and contains the seednodes from https://github.com/freenet/seedrefs.
+- `debian/freenet.ini`: Default fred configuration, including directory layout, logging verbosity, updater configuration among other things.
+
+# Installation directory setup
