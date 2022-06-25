@@ -281,7 +281,7 @@ Once having a package built you can test its installation in a VM, another syste
 $ cd path-to-fred-pkg
 $ docker run -it -v "$PWD:/pkg" debian:bookworm bash
 $ apt update && apt install devscripts -y
-$ debi /pkg/freenet_0.7.5*.deb
+$ debi -i /pkg/freenet_0.7.5*.deb
 ```
 
 
@@ -291,6 +291,17 @@ You can change `debian:bookworm` in the command above to run different distribut
 * `debian:bullseye`
 * `ubuntu:impish`
 * `ubuntu:focal`
+
+- Testing package with piuparts
+
+You can test the package installation via piuparts without having to run a docker container or risking breaking your system.
+
+Install piuparts then execute the following:
+
+```
+$ piuparts freenet_0.7.5+1493-1_amd64.deb  -d kinetic
+```
+
 
 - Setup local repository
 - Testing on VM
