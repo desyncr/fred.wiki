@@ -59,12 +59,202 @@ At this point you'll be setup to start hacking on the debian package.
 
 # Setup & directory structure
 
-Having installed the required dependencies 
+Having installed the required dependencies you will need to understand the file structure required to build the packages. Here's how my layout looks like:
 
-- Building locally
-- Building on Docker
-- Building using act (for GH actions)
-- Testing package installation
+```
+› tree -L 2
+fred-pkg
+├── fred
+│   ├── AUTHORS
+│   ├── build.gradle
+│   ├── build-offline.sh
+│   ├── CONTRIBUTING.md
+│   ├── debian
+│   ├── dependencies.properties
+│   ├── devnotes
+│   ├── generator
+│   ├── gradle
+│   ├── gradlew
+│   ├── gradlew.bat
+│   ├── lib
+│   ├── LICENSE
+│   ├── NEWS.md
+│   ├── README.md
+│   ├── SECURITY.md
+│   ├── src
+│   ├── stats
+│   ├── test
+│   └── test-offline.sh
+```
+When building packages you'll be inside `fred-pkg/fred`. The resulting `.deb` file (and related artifacts) will be created under `fred-pkg`.
+
+# Building the package
+
+Now you're ready to build the Debian package, either on your system or inside a docker container. In either case the instructions should be the same.
+
+To build the package execute the following on the project root (fred-pkg/fred):
+
+```
+$ gbp buildpackage --git-ignore-new --git-ignore-branch --git-upstream-tag=debian-pkg -us -uc | tee /tmp/gbp.log
+```
+
+Explanation:
+- gbp: gbp is the tool we use the build the package straight from the git repo it's running on. https://manpages.debian.org/testing/git-buildpackage/gbp.1.en.html
+- buildpackage: gbp's command to build the package (create the source's tar, running the build etc)
+- `--git-ignore-new`: This flag makes gbp ignore new files, this is useful when testing local changes.
+- `--git-upstream-tag`: This tag tells gbp to use this upstream branch to package.
+- `--git-ignore-branch`: Don't check if the current branch matches DEBIAN-BRANCH. Normally the command should run on a specific branch for the package.
+- `-uc`: Don't sign the .changes file. We won't sign the package in this guide.
+- `-us`: Don't sign the sources. We won't sign the package in this guide.
+- `tee /tmp/gbp.log`: The gbp command's output is rather log, you want to see the output in the terminal but at the same time you'll want to have it logged to a file (in this case `/tmp/gbp.log`) for latter inspection in case it fails.
+
+Hopefully the package builds. Otherwise see the sections with common errors.
+
+You can inspect the log:
+
+- dpkg-source is called by gbp to generate a tar from the git repository and generate related files.
+
+```
+dpkg-source: info: using source format '3.0 (quilt)'
+dpkg-source: info: building freenet using existing ./freenet_0.7.5+1493.orig.tar.gz
+dpkg-source: info: building freenet in freenet_0.7.5+1493-1.debian.tar.xz
+dpkg-source: info: building freenet in freenet_0.7.5+1493-1.dsc
+```
+
+- This is the core of the process. The gbp buildpackage command builds the package through gradle which is fred's build system.
+
+Essentially freenet is build at this stage. Dependencies are packaged and copied into a common build directory to latter be packaged into the .deb package.
+
+The output of the build process is mainly located at `/tmp/fred-build`.
+
+```
+ debian/rules build
+dh build --with javahelper
+   dh_update_autotools_config
+   dh_autoreconf
+   dh_auto_configure
+   jh_linkjars
+        rm -f debian/freenet.debhelper.log
+   debian/rules override_dh_auto_build
+make[1]: Entering directory '/home/dario/Projects/freenet/fred-deb/fred'
+cat /tmp/fred-build/seeds/seedrefs-master/* > debian/seednodes.fref
+./gradlew jar; \
+./gradlew copyRuntimeLibs
+```
+
+- This is the success message from building fred with gradle.
+
+```
+BUILD SUCCESSFUL in 7s
+4 actionable tasks: 4 executed
+SHA-256 of freenet.jar: 490599ffb91bfae2f877dbf7f3d1ac9eb8c650a7069d26b2b488f40d2d938dee
+```
+
+- These are the directories that will be created once the package in installed. We'll explore these configuration later on.
+
+```
+   dh_installdirs
+        install -d debian/freenet/etc/freenet/noderef debian/freenet/usr/share/java debian/freenet/usr/share/freenet debian/freenet/var/log/freenet debian/freenet/var/lib/freenet
+```
+
+- Similarly this is where freenet.jar will be located when the package is installed:
+
+```
+jh_installlibs /tmp/fred-build/libs/freenet.jar
+        install -p -m0644 /tmp/fred-build/libs/freenet.jar debian/freenet/usr/share/java/freenet-0.7.5\+1493.jar
+        rm -f debian/freenet/usr/share/java/freenet.jar
+        ln -s freenet-0.7.5\+1493.jar debian/freenet/usr/share/java/freenet.jar
+```
+
+- This is the step responsibly for creating the approapriate configuration to integrate the package with the init.d or systemd.
+
+```
+   dh_installinit
+        install -d debian/freenet/etc/default
+        install -p -m0644 debian/freenet.default debian/freenet/etc/default/freenet
+        install -d debian/freenet/etc/init.d
+        install -p -m0755 debian/freenet.init debian/freenet/etc/init.d/freenet
+        [META] Append autosnippet "postinst-init-restart" to postinst [debian/.debhelper/generated/freenet/postinst.service]
+        [META] Append autosnippet "prerm-init-norestart" to prerm [debian/.debhelper/generated/freenet/prerm.service]
+        [META] Append autosnippet "postrm-init" to postrm [debian/.debhelper/generated/freenet/postrm.service]
+```
+
+- This step copies the multiple fred dependencies as jar into the target system once installed:
+
+```
+jh_installlibs /tmp/fred-build/output/freenet-ext-29.jar
+        install -p -m0644 /tmp/fred-build/output/freenet-ext-29.jar debian/freenet/usr/share/java/freenet-ext-29-0.7.5\+1493.jar
+        rm -f debian/freenet/usr/share/java/freenet-ext-29.jar
+        ln -s freenet-ext-29-0.7.5\+1493.jar debian/freenet/usr/share/java/freenet-ext-29.jar
+jh_installlibs /tmp/fred-build/output/jna-4.5.2.jar
+        install -p -m0644 /tmp/fred-build/output/jna-4.5.2.jar debian/freenet/usr/share/java/jna-4.5.2-0.7.5\+1493.jar
+        rm -f debian/freenet/usr/share/java/jna-4.5.2.jar
+        ln -s jna-4.5.2-0.7.5\+1493.jar debian/freenet/usr/share/java/jna-4.5.2.jar
+jh_installlibs /tmp/fred-build/output/jna-platform-4.5.2.jar
+        install -p -m0644 /tmp/fred-build/output/jna-platform-4.5.2.jar debian/freenet/usr/share/java/jna-platform-4.5.2-0.7.5\+1493.jar
+        rm -f debian/freenet/usr/share/java/jna-platform-4.5.2.jar
+        ln -s jna-platform-4.5.2-0.7.5\+1493.jar debian/freenet/usr/share/java/jna-platform-4.5.2.jar
+jh_installlibs /tmp/fred-build/output/bcprov-jdk15on-1.59.jar
+        install -p -m0644 /tmp/fred-build/output/bcprov-jdk15on-1.59.jar debian/freenet/usr/share/java/bcprov-jdk15on-1.59-0.7.5\+1493.jar
+        rm -f debian/freenet/usr/share/java/bcprov-jdk15on-1.59.jar
+        ln -s bcprov-jdk15on-1.59-0.7.5\+1493.jar debian/freenet/usr/share/java/bcprov-jdk15on-1.59.jar
+```
+
+- The errors and warnings down below come from the lintian tool. This tool checks for common errors in packages, we've a few still.
+
+```
+Now running lintian freenet_0.7.5+1493-1_amd64.changes ...
+E: freenet changes: bad-distribution-in-changes-file unstable
+E: freenet: init.d-script-does-not-implement-required-option etc/init.d/freenet force-reload
+E: freenet: init.d-script-does-not-implement-required-option etc/init.d/freenet restart
+E: freenet: init.d-script-does-not-implement-required-option etc/init.d/freenet start
+E: freenet: init.d-script-does-not-implement-required-option etc/init.d/freenet stop
+E: freenet: init.d-script-missing-dependency-on-local_fs etc/init.d/freenet: required-stop
+E: freenet: init.d-script-should-always-start-service etc/default/freenet (line 10)
+E: freenet source: temporary-debhelper-file freenet.debhelper.log
+W: freenet source: custom-compression-in-debian-rules dh_builddeb -- -Zgzip (line 42)
+W: freenet: init.d-script-does-not-source-init-functions etc/init.d/freenet
+W: freenet: initial-upload-closes-no-bugs
+W: freenet: missing-systemd-service-for-init.d-script freenet
+W: freenet source: package-needs-versioned-debhelper-build-depends 11
+W: freenet source: source-contains-debian-substvars debian/freenet.substvars
+W: freenet: unknown-field freenet_0.7.5+1493-1_amd64.deb Tag
+N: 26 hints overridden (26 errors)
+Finished running lintian.
+```
+
+# Building using act (for GH actions)
+
+You can use `act` to execute the GH actions locally, used to test and build the package in a CI fashion. Follow the install instructions on https://github.com/nektos/act.
+
+Once installed you can do as follow:
+
+```
+$ act
+```
+
+Running that command on the project root (`fred-pkg/fred`) you'll run the default GH action locally.
+
+# Testing package installation
+
+Once having a package built you can test its installation in a VM, another system you have or in docker. I don't recommend using you're everyday system for it. I'll show you how to test the package via docker.
+
+
+```
+$ cd path-to-fred-pkg
+$ docker run -it -v "$PWD:/pkg" debian:bookworm bash
+$ apt update && apt install devscripts
+$ debi /pkg/freenet_0.7.5*.deb
+```
+
+
+You can change `debian:bookworm` in the command above to run different distributions and versions, such as the following:
+
+* `debian:buster`
+* `debian:bullseye`
+* `ubuntu:impish`
+* `ubuntu:focal`
+
 - Setup local repository
 - Testing on VM
 - Common errors
