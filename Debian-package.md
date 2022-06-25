@@ -280,10 +280,46 @@ Once having a package built you can test its installation in a VM, another syste
 ```
 $ cd path-to-fred-pkg
 $ docker run -it -v "$PWD:/pkg" debian:bookworm bash
-$ apt update && apt install devscripts -y
-$ debi -i /pkg/freenet_0.7.5*.deb
+$ apt update
+[...]
+$ debpkg -i /pkg/freenet_0.7.5*.deb
+[...]
+dpkg: error processing package freenet (--install):
+ dependency problems - leaving unconfigured
+Errors were encountered while processing:
+ freenet
+$ apt install --fix-broken
+[...]
+Adding debian:Comodo_AAA_Services_root.pem
+Adding debian:emSign_ECC_Root_CA_-_C3.pem
+done.
+Setting up freenet (0.7.5+1493-1) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+Processing triggers for libc-bin (2.33-7) ...
+Processing triggers for man-db (2.10.2-1) ...
+Processing triggers for ca-certificates (20211016) ...
+Updating certificates in /etc/ssl/certs...
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+
+done.
+done.
 ```
 
+Then you can start and stop freenet via the `service` command:
+
+```
+$ service freenet status
+Freenet 0.7.5 build 1493 (experimental release) (installed with init.d) is not running.
+$ service freenet start
+Starting Freenet 0.7.5 build 1493 (experimental release)...
+Waiting for Freenet 0.7.5 build 1493 (experimental release).....
+running: PID:9093
+$ service freenet stop
+Stopping Freenet 0.7.5 build 1493 (experimental release)...
+Stopped Freenet 0.7.5 build 1493 (experimental release).
+```
 
 You can change `debian:bookworm` in the command above to run different distributions and versions, such as the following:
 
