@@ -274,7 +274,7 @@ Running that command on the project root (`fred-pkg/fred`) you'll run the defaul
 
 # Testing package installation
 
-Once having a package built you can test its installation in a VM, another system you have or in docker. I don't recommend using you're everyday system for it. I'll show you how to test the package via docker.
+Once having a package built you can test its installation in a VM, another system you have or in docker. I don't recommend using your everyday system for it. I'll show you how to test the package via docker.
 
 
 ```
