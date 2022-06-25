@@ -9,21 +9,22 @@ Before anything you'll need to clone the `freenet/fred` repository. In this repo
 ## Building locally
 
 If you want to build the package on your machine you'll need the following:
-- OS: Debian/Ubuntu
-- Packages:
- - build-essential
- - debhelper
- - devscripts
- - equivs
- - debhelper (>= 9)
- - javahelper
- - quilt
- - adduser (>= 3.11)
- - git-core
- - default-jdk
- - wget
- - service-wrapper
- - git-buildpackage
+
+* OS: Debian/Ubuntu
+* Packages:
+  - build-essential
+  - debhelper
+  - devscripts
+  - equivs
+  - debhelper (>= 9)
+  - javahelper
+  - quilt
+  - adduser (>= 3.11)
+  - git-core
+  - default-jdk
+  - wget
+  - service-wrapper
+  - git-buildpackage
 
 You can install the main dependencies with the following code:
 
