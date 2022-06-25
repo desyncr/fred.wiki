@@ -326,3 +326,14 @@ Additionally the following files are default configurations:
 - `debian/freenet.ini`: Default fred configuration, including directory layout, logging verbosity, updater configuration among other things.
 
 # Installation directory setup
+
+The following files and directories will be present when the package is installed:
+
+- `/etc/default/freenet`: Default freenet deamon config
+- `/etc/freenet/noderef/`: Node directory, including seednodes.fref
+- `/etc/init.d/freenet`: Init script.
+- `/usr/share/doc/`: Freenet included docs, readmes etc.
+- `/usr/share/freenet/`: Common configurations, including freenet.ini, wrapper.conf
+- `/usr/share/java/`: Packaged dependencies (bouncycastle, jna, freenet-ext) as jars.
+- `/var/lib/freenet/`: Node directory including state, master keys, plugins.
+- `/var/log/freenet/`: Execution logs.
