@@ -366,10 +366,126 @@ Additionally the following files are default configurations:
 The following files and directories will be present when the package is installed:
 
 - `/etc/default/freenet`: Default freenet deamon config
-- `/etc/freenet/noderef/`: Node directory, including seednodes.fref
 - `/etc/init.d/freenet`: Init script.
-- `/usr/share/doc/`: Freenet included docs, readmes etc.
+
+- `/etc/freenet/noderef/`: Seed nodes configuration: seednodes.fref
+
+```
+/etc/freenet/noderef/
+`-- seednodes.fref
+
+```
+
+- `/usr/share/doc/freenet`: Freenet included docs, readmes etc.
+
+```
+/usr/share/doc/freenet/
+|-- AUTHORS
+|-- README.md
+|-- changelog.Debian.gz
+`-- copyright
+
+```
+
 - `/usr/share/freenet/`: Common configurations, including freenet.ini, wrapper.conf
+
+```
+/usr/share/freenet/
+|-- freenet.ini
+|-- seednodes.fref
+`-- wrapper.conf
+
+```
+
 - `/usr/share/java/`: Packaged dependencies (bouncycastle, jna, freenet-ext) as jars.
+
+```
+/usr/share/java
+|-- bcprov-jdk15on-1.59-0.7.5+1493.jar
+|-- bcprov-jdk15on-1.59.jar -> bcprov-jdk15on-1.59-0.7.5+1493.jar
+|-- freenet-0.7.5+1493.jar
+|-- freenet-ext-29-0.7.5+1493.jar
+|-- freenet-ext-29.jar -> freenet-ext-29-0.7.5+1493.jar
+|-- freenet.jar -> freenet-0.7.5+1493.jar
+|-- gettext.jar
+|-- java_defaults.mk
+|-- jna-4.5.2-0.7.5+1493.jar
+|-- jna-4.5.2.jar -> jna-4.5.2-0.7.5+1493.jar
+|-- jna-platform-4.5.2-0.7.5+1493.jar
+|-- jna-platform-4.5.2.jar -> jna-platform-4.5.2-0.7.5+1493.jar
+|-- libintl-0.21.jar
+|-- libintl.jar -> libintl-0.21.jar
+`-- wrapper.jar
+```
+
 - `/var/lib/freenet/`: Node directory including state, master keys, plugins.
+
+```
+/var/lib/freenet
+|-- complete
+|-- master.keys
+|-- plugin-data
+|-- plugins
+|   `-- UPnP.jar-1656206590461
+|-- startssl.pem
+|-- state
+|   |-- bookmarks.dat
+|   |-- completed.list.downloads
+|   |-- completed.list.uploads
+|   |-- extra-peer-data
+|   |-- persistent-temp
+|   |   |-- legacy-freenet-jar-1481.fblob12414501825949476670.updater.fblob.tmp
+|   |   `-- legacy-freenet-jar-1481.fblob17042949505089054093.updater.fblob.tmp
+|   `-- prng.seed
+`-- store
+    |-- CHK-cache.config
+    |-- CHK-cache.hd
+    |-- CHK-cache.metadata
+    |-- CHK-cache.slotfilter
+    |-- CHK-clientcache.config
+    |-- CHK-clientcache.hd
+    |-- CHK-clientcache.metadata
+    |-- CHK-clientcache.slotfilter
+    |-- CHK-store.config
+    |-- CHK-store.hd
+    |-- CHK-store.metadata
+    |-- CHK-store.slotfilter
+    |-- PUBKEY-cache.config
+    |-- PUBKEY-cache.hd
+    |-- PUBKEY-cache.metadata
+    |-- PUBKEY-cache.slotfilter
+    |-- PUBKEY-clientcache.config
+    |-- PUBKEY-clientcache.hd
+    |-- PUBKEY-clientcache.metadata
+    |-- PUBKEY-clientcache.slotfilter
+    |-- PUBKEY-store.config
+    |-- PUBKEY-store.hd
+    |-- PUBKEY-store.metadata
+    |-- PUBKEY-store.slotfilter
+    |-- SSK-cache.config
+    |-- SSK-cache.hd
+    |-- SSK-cache.metadata
+    |-- SSK-cache.slotfilter
+    |-- SSK-clientcache.config
+    |-- SSK-clientcache.hd
+    |-- SSK-clientcache.metadata
+    |-- SSK-clientcache.slotfilter
+    |-- SSK-store.config
+    |-- SSK-store.hd
+    |-- SSK-store.metadata
+    `-- SSK-store.slotfilter
+```
+
 - `/var/log/freenet/`: Execution logs.
+```
+/var/log/freenet/
+|-- freenet-1494-2022-06-26-00-1.log.gz
+|-- freenet-1494-2022-06-26-00-2.log.gz
+|-- freenet-1494-2022-06-26-00.log.gz
+|-- freenet-1494-2022-06-26-01-1.log.gz
+|-- freenet-1494-2022-06-26-01.log.gz
+|-- freenet-latest.log
+|-- freenet-previous.log
+`-- wrapper.log
+
+```
