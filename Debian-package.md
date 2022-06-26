@@ -282,7 +282,7 @@ $ cd path-to-fred-pkg
 $ docker run -it -v "$PWD:/pkg" debian:bookworm bash
 $ apt update
 [...]
-$ debpkg -i /pkg/freenet_0.7.5*.deb
+$ dpkg -i /pkg/freenet_0.7.5*.deb
 [...]
 dpkg: error processing package freenet (--install):
  dependency problems - leaving unconfigured
