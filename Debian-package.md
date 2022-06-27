@@ -328,7 +328,7 @@ You can change `debian:bookworm` in the command above to run different distribut
 * `ubuntu:impish`
 * `ubuntu:focal`
 
-- Testing package with piuparts
+## Testing package with piuparts
 
 You can test the package installation via piuparts without having to run a docker container or risking breaking your system.
 
@@ -338,9 +338,48 @@ Install piuparts then execute the following:
 $ piuparts freenet_0.7.5+1493-1_amd64.deb  -d kinetic
 ```
 
+## Testing on VM
+
+You can test the package via VirtualBox. In this section I'll show you how to test the package via vagrant + packagecloud.
+
+1. First you'll need to install vagrant, see vagrantup.com
+
+2. Create a directory to store your vagrant configuration, let's say `fred-pkg-vagrant/ubuntu-focal`
+
+3. Initialize vagrant in the path from step 2 and start the VM
+
+In this step vagrant will download the VM image and start the VM.
+
+```
+$ vagrant init ubuntu/focal64
+$ vagrant up
+```
+
+4. SSH into the VM and proceedd to install the package.
+
+```
+$ vagrant ssh
+$ curl -s https://packagecloud.io/install/repositories/desyncr/freenet/script.deb.sh | sudo bash
+$ sudo apt install freenet
+```
+
+5. Test the service starts and stops
+
+```
+vagrant@ubuntu-focal:~$ systemctl stop freenet
+vagrant@ubuntu-focal:~$ systemctl start freenet
+vagrant@ubuntu-focal:~$ systemctl status freenet
+● freenet.service - LSB: Freenet 0.7.5 build 1493 (experimental release)
+     Loaded: loaded (/etc/init.d/freenet; generated)
+     Active: active (exited) since Mon 2022-06-27 14:05:29 UTC; 38s ago
+       Docs: man:systemd-sysv-generator(8)
+      Tasks: 0 (limit: 1131)
+     Memory: 0B
+     CGroup: /system.slice/freenet.service
+vagrant@ubuntu-focal:~$
+```
 
 - Setup local repository
-- Testing on VM
 - Common errors
 - Package cloud
 - Updating package
