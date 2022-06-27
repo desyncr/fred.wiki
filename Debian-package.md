@@ -381,8 +381,35 @@ vagrant@ubuntu-focal:~$
 
 - Setup local repository
 - Common errors
-- Package cloud
+
 - Updating package
+
+# Package cloud
+
+Packagecloud (https://packagecloud.io/) is a free solution for hosting and distributing debian/fedora etc packages. I’m using it as it eases the installation process. Once the package is ready for prime time we may choose another solution.
+
+Freenet packages:
+- https://packagecloud.io/desyncr/freenet
+
+These packages are all the same, but packagecloud requires to upload the packages per OS/version.
+
+Package details:
+- https://packagecloud.io/desyncr/freenet/packages/debian/bookworm/freenet_0.7.5+1493-1_amd64.deb
+
+General install instructions with Packagecloud:
+
+1. Install the required gpg keys from packagecloud, in order to install packages from them
+
+```
+$ curl -s https://packagecloud.io/install/repositories/desyncr/freenet/script.deb.sh | sudo bash
+```
+Note: you can see the script source in https://packagecloud.io/desyncr/freenet/install or download it and inspect it. Doing the steps manully.
+
+2. Install the package
+
+```
+$ apt install freenet
+```
 
 # File structure & important files
 
