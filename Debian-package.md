@@ -489,3 +489,52 @@ The following files and directories will be present when the package is installe
 `-- wrapper.log
 
 ```
+
+# Default configuration
+
+- Default freenet configuration (freenet.ini)
+
+You can find the freenet configuration file in `/usr/share/freenet/freenet.ini`.
+
+```
+node.install.nodeDir=/etc/freenet/noderef
+node.install.cfgDir=/etc/freenet
+node.install.userDir=/var/lib/freenet/state
+node.install.runDir=/var/run/freenet
+node.install.storeDir=/var/lib/freenet/store
+node.install.pluginDir=/var/lib/freenet/plugins
+node.install.tempDir=/tmp/freenet
+node.downloadsDir=/var/lib/freenet/complete
+logger.dirname=/var/log/freenet
+logger.priority=NORMAL
+node.updater.enabled=false
+node.updater.autoupdate=false
+node.updater.updateInstallers=false
+```
+
+
+- Default wrapper configuration (wrapper.conf)
+
+You can find the wrapper configuration oin `/usr/share/freenet/wrapper.conf`
+
+```
+encoding=UTF-8
+#include /usr/share/wrapper/wrapper.conf
+
+wrapper.java.command=java
+wrapper.working.dir=/var/lib/freenet
+wrapper.java.classpath.1=/usr/share/java/freenet.jar
+wrapper.java.classpath.2=/usr/share/java/freenet-ext-29.jar
+wrapper.java.classpath.3=/usr/share/java/jna-4.5.2.jar
+wrapper.java.classpath.4=/usr/share/java/jna-platform-4.5.2.jar
+wrapper.java.classpath.5=/usr/share/java/bcprov-jdk15on-1.59.jar
+wrapper.java.library.path.1=/usr/lib/jni
+wrapper.java.mainclass=freenet.node.NodeStarter
+wrapper.java.additional.1=-Dnetworkaddress.cache.ttl=0
+wrapper.java.additional.2=-Dnetworkaddress.cache.negative.ttl=0
+#wrapper.java.additional.3=-enableassertions:freenet
+# You might want to set the following line if you have changed java.maxmemory
+#wrapper.java.additional.4=-XX:MaxPermSize=
+wrapper.app.parameter.1=/etc/freenet/freenet.ini
+wrapper.logfile=/var/log/freenet/wrapper.log
+```
