@@ -382,7 +382,19 @@ vagrant@ubuntu-focal:~$
 - Setup local repository
 - Common errors
 
-- Updating package
+# Updating package
+
+Updating the package only consist of updating the local branch that's release (master, tag), generating a proper changelog and finally building the package.
+
+1. Pull fred tag/branch
+2. Create changelog
+ - dch -v 0.7.5+<build>-1
+ - Put a message and author
+3. Build package
+ - gbp buildpackage
+4. Upload package
+
+In the scenario the package has to be updated for some reason (e.g. missing or wrong configuration, general error in packaging) the last suffix has to be updated in the version number, i.e. -1 has to be -2, and so on. This number track changes in the _package_ itself, not in fred.
 
 # Package cloud
 
