@@ -390,6 +390,8 @@ Updating the package only consist of updating the local branch that's release (m
 2. Create changelog
  - dch -v 0.7.5+<build>-1
  - Put a message and author
+ - Commit changes
+ - gbp tag --ignore-branch
 3. Build package
  - gbp buildpackage
 4. Upload package
